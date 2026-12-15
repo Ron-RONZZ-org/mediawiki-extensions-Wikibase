@@ -115,12 +115,21 @@ class ClientParserOutputDataUpdater {
 	}
 
 	/**
-	 * Add tracking category if the page is a redirect and is connected to an item
+	 * Add tracking category if the page is a redirect and is connected to an item.
+	 *
+	 * Use the content being parsed rather than the title's cached page-table
+	 * flag: during an edit that removes a redirect the parser runs before the
+	 * page row's is_redirect field is updated, so $title->isRedirect() still
+	 * reports the old revision and the category would stay on a content page.
 	 */
-	public function updateTrackingCategories( Title $title, ParserOutputProvider $parserOutputProvider ): void {
+	public function updateTrackingCategories(
+		Content $content,
+		Title $title,
+		ParserOutputProvider $parserOutputProvider
+	): void {
 		$itemId = $this->getItemIdForTitle( $title );
 
-		if ( $itemId && $title->isRedirect() ) {
+		if ( $itemId && $content->isRedirect() ) {
 			$trackingCategories = MediaWikiServices::getInstance()->getTrackingCategories();
 			$trackingCategories->addTrackingCategory(
 				$parserOutputProvider->getParserOutput(), 'connected-redirect-category', $title

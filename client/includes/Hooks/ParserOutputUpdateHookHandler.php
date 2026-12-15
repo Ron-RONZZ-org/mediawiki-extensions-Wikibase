@@ -89,7 +89,7 @@ class ParserOutputUpdateHookHandler implements ContentAlterParserOutputHook {
 		}
 
 		$this->parserOutputDataUpdater->updateItemIdProperty( $title, $parserOutputProvider );
-		$this->parserOutputDataUpdater->updateTrackingCategories( $title, $parserOutputProvider );
+		$this->parserOutputDataUpdater->updateTrackingCategories( $content, $title, $parserOutputProvider );
 		$this->parserOutputDataUpdater->updateOtherProjectsLinksData( $title, $parserOutputProvider );
 		$this->parserOutputDataUpdater->updateUnconnectedPageProperty( $content, $title, $parserOutputProvider );
 		$this->parserOutputDataUpdater->updateBadgesProperty( $title, $parserOutputProvider );

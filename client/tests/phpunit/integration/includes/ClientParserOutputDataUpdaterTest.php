@@ -119,15 +119,12 @@ class ClientParserOutputDataUpdaterTest extends \PHPUnit\Framework\TestCase {
 		return $factory;
 	}
 
-	private function getTitle( string $prefixedText, bool $isRedirect = false ): Title {
+	private function getTitle( string $prefixedText ): Title {
 		$title = $this->createMock( Title::class );
 
 		$title->expects( $this->atLeastOnce() )
 			->method( 'getPrefixedText' )
 			->willReturn( $prefixedText );
-
-		$title->method( 'isRedirect' )
-			->willReturn( $isRedirect );
 
 		$title->method( 'getNamespace' )
 			->willReturn( NS_PROJECT );
@@ -354,10 +351,16 @@ class ClientParserOutputDataUpdaterTest extends \PHPUnit\Framework\TestCase {
 			->method( 'addCategory' );
 		$parserOutputProvider = new ScopedParserOutputProvider( $parserOutput );
 
-		$title = $this->getTitle( $titleText, $isRedirect );
+		$content = $this->createMock( Content::class );
+		$content->method( 'isRedirect' )
+			->willReturn( $isRedirect );
+
+		// The title's page-table redirect flag may be stale during an edit;
+		// the parsed content is the source of truth.
+		$title = $this->getTitle( $titleText );
 
 		$instance = $this->newInstance();
-		$instance->updateTrackingCategories( $title, $parserOutputProvider );
+		$instance->updateTrackingCategories( $content, $title, $parserOutputProvider );
 		$parserOutputProvider->close();
 	}
 
